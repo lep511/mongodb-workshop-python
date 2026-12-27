@@ -46,6 +46,7 @@ VOYAGE_API_KEY="tu-api-key"  # Opcional, solo para notebooks 11 y 15
 | 13 | [Novedades de MongoDB 9.0](13-Novedades-MongoDB-9.ipynb) | `validationLevel: "constraint"`, JS en WASM, `querySettings`/`maxTimeMS` por shape, `$queryStats`, Cost-Based Ranker, `$hash`/`$$IDX`/EJSON, time series, QE (requiere 9.0+) |
 | 14 | [Funciones de Ventana y Análisis Temporal](14-Window-Functions-y-Analisis-Temporal.ipynb) | `$setWindowFields`, rankings, medias móviles, `$shift`, `$dateTrunc`/`$densify`/`$fill`, `$derivative`/`$integral`, `$expMovingAvg`, percentiles (requiere 7.0+) |
 | 15 | [MongoDB y Voyage AI SDK](15-MongoDB-VoyageAI.ipynb) | `vo.embed()` con la serie `voyage-4`, espacio compartido, contexto medido vs embeddings aislados, vectores `BinData` float32/int8/int1 y `quantization`, búsqueda en dos etapas con `vo.rerank()` y `$rerank` |
+| 16 | [Búsquedas Avanzadas](16-Busquedas-Avanzadas.ipynb) | Analizadores personalizados (`icuFolding`, `keyword`), `multi`, sinónimos, `equals`/`in`/`range`/`wildcard`/`regex`, `queryString`, `moreLikeThis`, `near`, `sort`, paginación con `searchAfter`/`searchBefore`, `count`, `returnStoredSource`, `scoreDetails` y `explain` |
 
 ## Dependencias
 
@@ -76,6 +77,7 @@ mongodb-workshop/
 ├── 13-Novedades-MongoDB-9.ipynb
 ├── 14-Window-Functions-y-Analisis-Temporal.ipynb
 ├── 15-MongoDB-VoyageAI.ipynb
+├── 16-Busquedas-Avanzadas.ipynb
 ├── pyproject.toml
 ├── .env                  # (crear manualmente, no versionado)
 └── README.md
