@@ -7,9 +7,10 @@ Los notebooks 01 a 18 y el 26 trabajan con el dataset de ejemplo **sample_mflix*
 ## Requisitos
 
 - Python >= 3.13
-- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18 y 26, y las bases de la tabla para los notebooks 19 a 25
+- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18 y 26, y las demás bases mencionadas arriba para los notebooks 19 a 25
 - [uv](https://docs.astral.sh/uv/) como gestor de paquetes
 - Para algunos notebooks, además:
+  - Atlas, por Atlas Search o Vector Search: 10, 11, 12, 15, 16 y 25
   - Replica set o Atlas: transacciones y change streams (06, 19, 20, 21, 22)
   - Atlas con un clúster dedicado M10 o superior: profiler y `$queryStats` (13, 23)
   - [Atlas CLI](https://www.mongodb.com/docs/atlas/cli/current/) con la sesión iniciada (`atlas auth login`): Performance Advisor y métricas (23), usuarios y roles temporales con permisos de *Project Owner* (24)
@@ -23,7 +24,7 @@ Los notebooks 01 a 18 y el 26 trabajan con el dataset de ejemplo **sample_mflix*
 uv sync
 ```
 
-2. Crear un archivo `.env` en la raiz del proyecto con la URI de conexion:
+2. Crear el archivo `.env` en la raiz del proyecto a partir de la plantilla (`cp .env.example .env`) y completar la URI de conexion:
 
 ```
 MONGODB_URI="mongodb+srv://usuario:password@cluster.mongodb.net/"
@@ -76,6 +77,7 @@ CRYPT_SHARED_LIB_PATH=""     # Opcional, notebook 24; por omisión se busca en .
 | `httpx` | Cliente HTTP para probar la API del notebook 19 dentro del proceso (`ASGITransport`) |
 | `python-dotenv` | Cargar variables de entorno desde `.env` |
 | `ipykernel` | Kernel de Jupyter para ejecutar notebooks |
+| `nbconvert` | Ejecutar y convertir notebooks desde la terminal |
 | `voyageai` | SDK de Voyage AI: embeddings, embeddings contextualizados y reranking (notebooks 11, 15 y 25) |
 
 ## Estructura
@@ -110,8 +112,13 @@ mongodb-workshop/
 ├── 26-Grafos-y-Consultas-Recursivas.ipynb
 ├── tools/
 │   └── conexion.py       # conectar() y conectar_async() con diagnóstico de conexión
+├── src/mongodb_workshop/ # paquete del proyecto
 ├── pyproject.toml
-├── .env                  # (crear manualmente, no versionado)
+├── uv.lock               # versiones fijadas de las dependencias
+├── AGENTS.md             # instrucciones para asistentes de código
+├── LICENSE               # licencia MIT
+├── .env.example          # plantilla de .env
+├── .env                  # (crear desde .env.example, no versionado)
 ├── .crypt_shared/        # (opcional, notebook 24, no versionado)
 └── README.md
 ```
