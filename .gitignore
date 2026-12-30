@@ -7,6 +7,7 @@
 .env.omni
 .omni/collector.json
 .env
+.crypt_shared/
 .venv/
 __pycache__/
 *.py[oc]

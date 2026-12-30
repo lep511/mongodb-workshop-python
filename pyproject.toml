@@ -10,10 +10,12 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "fastapi>=0.170.6",
+    "httpx>=0.29.0",
     "ipykernel>=7.4.0",
     "motor>=3.7.1",
     "nbconvert>=7.18.0",
-    "pymongo[srv]>=4.20.1",
+    "pymongo[encryption,srv]>=4.20.1",
     "python-dotenv>=1.2.4",
     "voyageai>=0.6.1",
 ]

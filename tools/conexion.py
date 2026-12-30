@@ -5,6 +5,8 @@ Uso desde un notebook en la raíz del taller:
     from tools.conexion import conectar
     client = conectar(tz_aware=True)
 
+Con asyncio, `client = await conectar_async()` devuelve un AsyncMongoClient.
+
 Si el ping falla, `conectar` explica la causa probable: clúster en pausa o
 reanudándose, IP fuera de Network Access, o un host que no existe en DNS.
 Para confirmar una pausa usa el Atlas CLI, si está instalado y con sesión
@@ -19,8 +21,18 @@ import subprocess
 
 import dns.resolver
 from dotenv import load_dotenv
-from pymongo import MongoClient
+from pymongo import AsyncMongoClient, MongoClient
 from pymongo.errors import ServerSelectionTimeoutError
+
+
+def leer_uri(uri=None):
+    """Devuelve `uri` o, si falta, MONGODB_URI del entorno o del archivo .env."""
+    if uri is None:
+        load_dotenv(".env")
+        uri = os.getenv("MONGODB_URI")
+    if not uri:
+        raise RuntimeError("Definí MONGODB_URI en el entorno o en .env y repetí esta celda.")
+    return uri
 
 
 def conectar(uri=None, serverSelectionTimeoutMS=10_000, **opciones):
@@ -29,17 +41,24 @@ def conectar(uri=None, serverSelectionTimeoutMS=10_000, **opciones):
     Sin `uri`, lee MONGODB_URI del entorno o del archivo .env del directorio
     actual. Las opciones extra se pasan a MongoClient.
     """
-    if uri is None:
-        load_dotenv(".env")
-        uri = os.getenv("MONGODB_URI")
-    if not uri:
-        raise RuntimeError("Definí MONGODB_URI en el entorno o en .env y repetí esta celda.")
-
+    uri = leer_uri(uri)
     client = MongoClient(uri, serverSelectionTimeoutMS=serverSelectionTimeoutMS, **opciones)
     try:
         client.admin.command("ping")
     except ServerSelectionTimeoutError:
         client.close()
+        raise RuntimeError(diagnosticar(uri)) from None
+    return client
+
+
+async def conectar_async(uri=None, serverSelectionTimeoutMS=10_000, **opciones):
+    """Igual que `conectar`, pero devuelve un AsyncMongoClient para código con asyncio."""
+    uri = leer_uri(uri)
+    client = AsyncMongoClient(uri, serverSelectionTimeoutMS=serverSelectionTimeoutMS, **opciones)
+    try:
+        await client.admin.command("ping")
+    except ServerSelectionTimeoutError:
+        await client.close()
         raise RuntimeError(diagnosticar(uri)) from None
     return client
 
