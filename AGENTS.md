@@ -67,5 +67,3 @@ Free (M0) clusters cannot be paused manually or started with `atlas clusters sta
 ## Rules
 - Never print, log, or commit `.env`, `MONGODB_URI`, or credentials. Keep `.env` in `.gitignore`.
 - Only source a `.env` file you trust, since its contents run as shell code.
-- Ask for confirmation before any command that writes, deletes, or drops data.
-- Ask for confirmation before creating, changing, pausing, or deleting Atlas resources.
