@@ -1,20 +1,23 @@
 # MongoDB Workshop con Python
 
-Workshop progresivo de MongoDB usando PyMongo. Cubre desde los fundamentos (conexiones, CRUD) hasta temas avanzados (transacciones, aggregation pipelines, patrones async, seguridad, rendimiento y evaluación de búsqueda).
+Workshop progresivo de MongoDB usando PyMongo. Cubre desde los fundamentos (conexiones, CRUD) hasta temas avanzados (transacciones, aggregation pipelines, patrones async, seguridad, rendimiento y evaluación de búsqueda) y funciones de Atlas como Triggers, Stream Processing, Online Archive y Cloud Backup.
 
-Los notebooks 01 a 18 y el 26 trabajan con el dataset de ejemplo **sample_mflix** de MongoDB Atlas. Los notebooks 19 a 25 usan además las otras bases de ejemplo de Atlas: `sample_restaurants`, `sample_supplies`, `sample_analytics`, `sample_guides`, `sample_weatherdata` y `sample_geospatial`. Cada uno copia lo que necesita a una base temporal y la elimina al final, sin modificar las bases `sample_*`.
+Los notebooks 01 a 18 y el 26 trabajan con el dataset de ejemplo **sample_mflix** de MongoDB Atlas. Los notebooks 19 a 25 y 27 a 35 usan además las otras bases de ejemplo de Atlas: `sample_restaurants`, `sample_supplies`, `sample_analytics`, `sample_guides`, `sample_weatherdata` y `sample_geospatial`. Cada uno copia lo que necesita a una base temporal y la elimina al final, sin modificar las bases `sample_*`. Los notebooks 32 y 34 usan una base de nombre fijo (`workshop_triggers` y `workshop_archivo`), porque su configuración en Atlas apunta a una base concreta, y también la eliminan al final, junto con los recursos de Atlas que crean.
 
 ## Requisitos
 
 - Python >= 3.13
-- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18 y 26, y las demás bases mencionadas arriba para los notebooks 19 a 25
+- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18 y 26, y las demás bases mencionadas arriba para los notebooks 19 a 25 y 27 a 35
 - [uv](https://docs.astral.sh/uv/) como gestor de paquetes
 - Para algunos notebooks, además:
-  - Atlas, por Atlas Search o Vector Search: 10, 11, 12, 15, 16 y 25
-  - Replica set o Atlas: transacciones y change streams (06, 19, 20, 21, 22)
-  - Atlas con un clúster dedicado M10 o superior: profiler y `$queryStats` (13, 23)
-  - [Atlas CLI](https://www.mongodb.com/docs/atlas/cli/current/) con la sesión iniciada (`atlas auth login`): Performance Advisor y métricas (23), usuarios y roles temporales con permisos de *Project Owner* (24)
+  - Atlas, por Atlas Search o Vector Search: 10, 11, 12, 15, 16, 25, 28 y 29
+  - Replica set o Atlas: transacciones y change streams (06, 19, 20, 21, 22, 27) y `analyzeShardKey` (30)
+  - Atlas con un clúster dedicado M10 o superior: profiler y `$queryStats` (13, 23), prueba de failover (31), Online Archive (34) y Cloud Backup (35)
+  - [Atlas CLI](https://www.mongodb.com/docs/atlas/cli/current/) con la sesión iniciada (`atlas auth login`): Performance Advisor y métricas (23), usuarios y roles temporales con permisos de *Project Owner* (24), *Shard Key Analyzer* de Atlas (30, opcional), failover (31), Triggers (32), Stream Processing (33), Online Archive y Data Federation (34) y Cloud Backup (35). Los notebooks 32 a 35 necesitan el rol *Project Owner*; el 31, *Project Owner* o *Project Cluster Manager*
+  - Un clúster *Atlas Core* (no *Atlas Infinite*, con almacenamiento desagregado) para la prueba de failover (31), Online Archive (34) y la restauración por colección (35); en un clúster *Atlas Infinite* esos notebooks detectan la limitación y la explican
   - Biblioteca [`crypt_shared`](https://www.mongodb.com/docs/manual/core/queryable-encryption/reference/shared-library/) 8.0 o posterior: Queryable Encryption (24)
+  - [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/) (`mongodump` y `mongorestore`): respaldo lógico (35)
+- Costos: los notebooks 33 a 35 generan cargos en Atlas (procesadores de Stream Processing por hora, almacenamiento del archivo y consultas federadas, Cloud Backup y respaldo continuo), y los Triggers del 32 se facturan por uso, con una cuota diaria gratuita. Cada notebook explica el costo antes de crear nada y borra o detiene sus recursos en la limpieza
 
 ## Configuracion
 
@@ -28,13 +31,18 @@ uv sync
 
 ```
 MONGODB_URI="mongodb+srv://usuario:password@cluster.mongodb.net/"
-VOYAGE_API_KEY="tu-api-key"  # Opcional, solo para notebooks 11, 15 y 25
+VOYAGE_API_KEY="tu-api-key"  # Opcional, para notebooks 11, 15, 25 y la sección opcional del 29
 CRYPT_SHARED_LIB_PATH=""     # Opcional, notebook 24; por omisión se busca en .crypt_shared/
+ATLAS_STREAM_URI=""          # Opcional, notebook 33; sin ella se crea un workspace temporal
 ```
 
 3. Para el notebook 24, descargar `crypt_shared` del [Download Center](https://www.mongodb.com/try/download/enterprise-advanced) (paquete *crypt_shared* para tu sistema) y descomprimirlo en `.crypt_shared/`, o indicar la ruta de `mongo_crypt_v1.so` (`.dylib` en macOS, `.dll` en Windows) en `CRYPT_SHARED_LIB_PATH`.
 
-4. Abrir los notebooks con Jupyter o VS Code.
+4. Para el notebook 35, instalar las [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/). En Amazon Linux o RHEL, con el repositorio de MongoDB configurado: `sudo dnf install mongodb-database-tools`; en macOS: `brew install mongodb-database-tools`.
+
+5. Abrir los notebooks con Jupyter o VS Code.
+
+Los notebooks 31 y 35 piden confirmación antes de provocar un failover o de activar Cloud Backup, porque afectan a todo el clúster o generan costos: hay que escribir el nombre del clúster. En una ejecución sin interfaz (`jupyter nbconvert --execute`), la confirmación se toma de las variables de entorno `TALLER_CONFIRMAR_FAILOVER` y `TALLER_ACTIVAR_BACKUP`, con el nombre del clúster como valor. No las guardes en `.env`, para que la confirmación siga siendo explícita.
 
 ## Notebooks
 
@@ -66,6 +74,15 @@ CRYPT_SHARED_LIB_PATH=""     # Opcional, notebook 24; por omisión se busca en .
 | 24 | [Seguridad y control de acceso](24-Seguridad-y-Control-de-Acceso.ipynb) | Roles y usuarios temporales de mínimo privilegio con el Atlas CLI, vistas sin datos personales, `$redact` con `$$USER_ROLES`, inyección de operadores y validación de entradas, *Queryable Encryption* con igualdad sobre `email` y rango sobre `birthdate` (requiere Atlas 8.0+ y `crypt_shared`) |
 | 25 | [Evaluación de búsqueda y RAG](25-Evaluacion-de-Busqueda-y-RAG.ipynb) | Juicios de relevancia, recall@k, MRR y nDCG; `$search`, `$vectorSearch`, `$rankFusion` y *reranking* sobre películas; `fuzzy` y `autocomplete` con nombres de restaurantes mal escritos; efecto del *chunking*, latencia y tokens; contexto de RAG con citas verificables (requiere Atlas 8.0+, los índices de los notebooks 10 y 12 y `VOYAGE_API_KEY`) |
 | 26 | [Grafos y consultas recursivas](26-Grafos-y-Consultas-Recursivas.ipynb) | Grafo de películas unidas por intérpretes compartidos, `$graphLookup` con `depthField`, `maxDepth` y `restrictSearchWithMatch`, reconstrucción de rutas mínimas, verificación con búsqueda en anchura y `explain` (requiere 6.0+) |
+| 27 | [Series temporales](27-Series-Temporales.ipynb) | Operaciones de `sample_analytics` desanidadas con `$unwind` y cargadas con `$out`, `metaField` por símbolo, por cuenta y sin él, el antipatrón de una fuente distinta por lectura con `sample_weatherdata`, `granularity` frente a `bucketMaxSpanSeconds`, buckets crudos con `rawData`, índice por defecto e índices sobre mediciones en `explain()`, `expireAfterSeconds` y limitaciones (requiere 8.0+) |
+| 28 | [Búsqueda geoespacial con Atlas Search](28-Busqueda-Geoespacial-con-Atlas-Search.ipynb) | Limpieza de `address.coord` a GeoJSON, tipo `geo` con `indexShapes`, `geoWithin` con círculo, caja y polígono de barrio, `geoShape` con `contains` e `intersects`, `compound` con texto, `equals` y `near`, facetas por distrito y cocina, naufragios de `sample_geospatial` y comparación con `$geoNear` (requiere Atlas Search) |
+| 29 | [Ajuste de Vector Search](29-Ajuste-de-Vector-Search.ipynb) | Vectores de `voyage-4-large` de `embedded_movies`, ENN con `exact: true` verificado en Python, recall@10 y latencia p50/p95 según `numCandidates`, pre-filtros por género y año, índices sin cuantizar, `scalar` y `binary`, `explain` de `$vectorSearch` y consultas en texto libre opcionales con `VOYAGE_API_KEY` (requiere Atlas 8.0+) |
+| 30 | [Elegir una shard key](30-Elegir-Shard-Key.ipynb) | Cardinalidad, frecuencia y monotonía, `analyzeShardKey` con `storeLocation`, `saleDate` y `_id`, ventas insertadas en orden de fecha, claves compuestas y *hashed*, muestreo de una carga con `configureQueryAnalyzer`, tabla de decisión y *Shard Key Analyzer* de Atlas (requiere 7.0+ y replica set) |
+| 31 | [Resiliencia y failover](31-Resiliencia-y-Failover.ipynb) | Eventos de topología y *heartbeats*, `retryWrites`, `retryReads` y `majority`, presupuesto con `pymongo.timeout()`, carga continua durante `atlas clusters failover`, `with_transaction()` frente a una transacción manual y comparación de fallos, duplicados y tiempo sin servicio con y sin reintentos (requiere Atlas M10+ *Atlas Core* y Atlas CLI) |
+| 32 | [Atlas Triggers](32-Atlas-Triggers.ipynb) | Aplicación de Triggers creada con la Admin API y una clave temporal, trigger de base de datos que recalcula el promedio, `match` y `project`, auditoría con imagen previa, entrega al menos una vez y funciones idempotentes, trigger programado con `$merge`, errores, suspensión, reanudación y registros (requiere Atlas CLI con *Project Owner*) |
+| 33 | [Atlas Stream Processing](33-Atlas-Stream-Processing.ipynb) | Workspace temporal y registro de conexiones, procesadores administrados con PyMongo, `$source` sobre un change stream con `saleDate` como tiempo del evento, `$validate` y DLQ, `$tumblingWindow` y `$hoppingWindow` por tienda con `$merge`, detener y reanudar desde el *checkpoint*, estadísticas y comparación con el recálculo por lotes (requiere Atlas CLI; genera costos) |
+| 34 | [Online Archive y Data Federation](34-Online-Archive-y-Data-Federation.ipynb) | Regla de archivado por `saleDate` con particiones, archivado asíncrono, instancia federada con el clúster, el archivo y ambos, particiones en `explain`, solo lectura y datos personales, recuperación con `$out` y borrado del archivo (requiere Atlas M10+ *Atlas Core* y Atlas CLI; genera costos) |
+| 35 | [Respaldo y recuperación](35-Respaldo-y-Recuperacion.ipynb) | RPO y RTO, `mongodump` y `mongorestore` con `--nsFrom`/`--nsTo`, Cloud Backup y snapshot bajo demanda, borrado accidental, restauración por colección desde el snapshot y a un punto en el tiempo, verificación con conteos, índices y sumas de control (requiere Atlas M10+ *Atlas Core*, Database Tools y Atlas CLI; genera costos) |
 
 ## Dependencias
 
@@ -74,11 +91,13 @@ CRYPT_SHARED_LIB_PATH=""     # Opcional, notebook 24; por omisión se busca en .
 | `pymongo` | Driver oficial de MongoDB para Python, síncrono y asíncrono (`AsyncMongoClient`); el extra `encryption` instala `pymongocrypt` para Queryable Encryption (notebook 24) |
 | `motor` | Driver asíncrono anterior, obsoleto desde mayo de 2025; lo usa el notebook 08 y el 19 muestra la migración a `AsyncMongoClient` |
 | `fastapi` | API web asíncrona del notebook 19 |
-| `httpx` | Cliente HTTP para probar la API del notebook 19 dentro del proceso (`ASGITransport`) |
+| `httpx` | Cliente HTTP para probar la API del notebook 19 dentro del proceso (`ASGITransport`) y para la Admin API de App Services del notebook 32 |
 | `python-dotenv` | Cargar variables de entorno desde `.env` |
 | `ipykernel` | Kernel de Jupyter para ejecutar notebooks |
 | `nbconvert` | Ejecutar y convertir notebooks desde la terminal |
-| `voyageai` | SDK de Voyage AI: embeddings, embeddings contextualizados y reranking (notebooks 11, 15 y 25) |
+| `voyageai` | SDK de Voyage AI: embeddings, embeddings contextualizados y reranking (notebooks 11, 15, 25 y la sección opcional del 29) |
+
+Varios notebooks usan además el Atlas CLI (23, 24 y 30 a 35) y el 35, las MongoDB Database Tools, que se instalan fuera del entorno de Python (ver [Configuracion](#configuracion)).
 
 ## Estructura
 
@@ -110,6 +129,15 @@ mongodb-workshop/
 ├── 24-Seguridad-y-Control-de-Acceso.ipynb
 ├── 25-Evaluacion-de-Busqueda-y-RAG.ipynb
 ├── 26-Grafos-y-Consultas-Recursivas.ipynb
+├── 27-Series-Temporales.ipynb
+├── 28-Busqueda-Geoespacial-con-Atlas-Search.ipynb
+├── 29-Ajuste-de-Vector-Search.ipynb
+├── 30-Elegir-Shard-Key.ipynb
+├── 31-Resiliencia-y-Failover.ipynb
+├── 32-Atlas-Triggers.ipynb
+├── 33-Atlas-Stream-Processing.ipynb
+├── 34-Online-Archive-y-Data-Federation.ipynb
+├── 35-Respaldo-y-Recuperacion.ipynb
 ├── tools/
 │   └── conexion.py       # conectar() y conectar_async() con diagnóstico de conexión
 ├── src/mongodb_workshop/ # paquete del proyecto
