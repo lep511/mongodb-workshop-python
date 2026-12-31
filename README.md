@@ -1,23 +1,25 @@
 # MongoDB Workshop con Python
 
-Workshop progresivo de MongoDB usando PyMongo. Cubre desde los fundamentos (conexiones, CRUD) hasta temas avanzados (transacciones, aggregation pipelines, patrones async, seguridad, rendimiento y evaluación de búsqueda) y funciones de Atlas como Triggers, Stream Processing, Online Archive y Cloud Backup.
+Workshop progresivo de MongoDB usando PyMongo. Cubre desde los fundamentos (conexiones, CRUD) hasta temas avanzados (transacciones, aggregation pipelines, patrones async, seguridad, rendimiento y evaluación de búsqueda) y funciones de Atlas como Triggers, Stream Processing, Online Archive y Cloud Backup. Los notebooks 36 a 50 profundizan en el trabajo diario con los datos y en patrones de aplicación: expresiones de agregación, fechas y zonas horarias, rendimiento de pipelines, calidad de datos, carga masiva, índices comodín y colecciones agrupadas, concurrencia, colas de trabajo, versionado de documentos, *event sourcing*, aplicaciones multiinquilino, modelos con Pydantic, análisis con PyMongoArrow y pandas, cifrado en el cliente y caché semántica.
 
-Los notebooks 01 a 18, 26, 29 y 35 trabajan con el dataset de ejemplo **sample_mflix** de MongoDB Atlas. Los notebooks 19 a 25, 27, 28 y 30 a 34 usan las otras bases de ejemplo de Atlas (el 25, además de `sample_mflix`): `sample_restaurants`, `sample_supplies`, `sample_analytics`, `sample_guides`, `sample_weatherdata` y `sample_geospatial`. Los notebooks 19 a 25 y 27 a 35 copian lo que necesitan a una base temporal y la eliminan al final, sin modificar las bases `sample_*`. Los notebooks 32 y 34 usan una base de nombre fijo (`workshop_triggers` y `workshop_archivo`), porque su configuración en Atlas apunta a una base concreta, y también la eliminan al final, junto con los recursos de Atlas que crean.
+Los notebooks 01 a 18, 26, 29, 35, 36, 38, 43, 47 y 50 trabajan con el dataset de ejemplo **sample_mflix** de MongoDB Atlas. Los notebooks 19 a 25, 27, 28, 30 a 34, 37, 39, 41, 42, 44 a 46, 48 y 49 usan las otras bases de ejemplo de Atlas (el 25, además de `sample_mflix`): `sample_restaurants`, `sample_supplies`, `sample_analytics`, `sample_guides`, `sample_weatherdata` y `sample_geospatial`. El 40 genera sus propias lecturas y lee además `sample_mflix.comments`. Los notebooks 19 a 25, 27 a 35 y 37 a 50 trabajan en una base temporal, a la que copian lo que necesitan, y la eliminan al final, sin modificar las bases `sample_*`; el 46 crea además una base temporal por inquilino, que también elimina. Los notebooks 26 y 36 son de solo lectura y no crean ninguna base. Los notebooks 32 y 34 usan una base de nombre fijo (`workshop_triggers` y `workshop_archivo`), porque su configuración en Atlas apunta a una base concreta, y también la eliminan al final, junto con los recursos de Atlas que crean.
 
 ## Requisitos
 
 - Python >= 3.13
-- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18, 25, 26, 29 y 35, y las demás bases mencionadas arriba para los notebooks 19 a 25, 27, 28 y 30 a 34
+- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18, 25, 26, 29, 35, 36, 38, 40, 43, 47 y 50, y las demás bases mencionadas arriba para los notebooks 19 a 25, 27, 28, 30 a 34, 37, 39, 41, 42, 44 a 46, 48 y 49
 - [uv](https://docs.astral.sh/uv/) como gestor de paquetes
 - Para algunos notebooks, además:
-  - Atlas, por Atlas Search o Vector Search: 10, 11, 12, 15, 16, 25, 28 y 29
-  - Replica set o Atlas: transacciones y change streams (06, 19, 20, 21, 22, 27) y, si no usas Atlas, `analyzeShardKey` (30)
+  - Atlas, por Atlas Search o Vector Search: 10, 11, 12, 15, 16, 25, 28, 29 y 50
+  - Replica set o Atlas: transacciones y change streams (06, 19, 20, 21, 22, 27, 39, 42, 43, 44 y 45), *write concern* `majority` (40) y, si no usas Atlas, `analyzeShardKey` (30)
+  - MongoDB 8.0 o posterior para `MongoClient.bulk_write` (40) y `update_one` con `sort` (42); con versiones anteriores, esas secciones se omiten
+  - Una clave de [Voyage AI](https://www.voyageai.com/) en `VOYAGE_API_KEY`: notebooks 11, 15, 25 y 50, y la sección opcional del 29
   - Atlas con un clúster dedicado M10 o superior: profiler y `$queryStats` (13, 23), `analyzeShardKey` (30), prueba de failover (31), Online Archive (34) y Cloud Backup (35)
   - [Atlas CLI](https://www.mongodb.com/docs/atlas/cli/current/) con la sesión iniciada (`atlas auth login`): Performance Advisor y métricas (23), usuarios y roles temporales con permisos de *Project Owner* (24), *Shard Key Analyzer* de Atlas (30, opcional), failover (31), Triggers (32), Stream Processing (33), Online Archive y Data Federation (34) y Cloud Backup (35). Los notebooks 32 a 35 necesitan el rol *Project Owner*; el 31, *Project Owner* o *Project Cluster Manager*
   - Un clúster *Atlas Core* (no *Atlas Infinite*, con almacenamiento desagregado) para la prueba de failover (31), Online Archive (34) y la restauración por colección (35); en un clúster *Atlas Infinite* esos notebooks detectan la limitación y la explican
-  - Biblioteca [`crypt_shared`](https://www.mongodb.com/docs/manual/core/queryable-encryption/reference/shared-library/) 8.0 o posterior: Queryable Encryption (24)
+  - Biblioteca [`crypt_shared`](https://www.mongodb.com/docs/manual/core/queryable-encryption/reference/shared-library/) 8.0 o posterior: Queryable Encryption (24) y cifrado automático de CSFLE (49, opcional; el cifrado explícito del 49 funciona sin ella)
   - [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/) (`mongodump` y `mongorestore`): respaldo lógico (35)
-- Costos: los notebooks 33 a 35 generan cargos en Atlas (procesadores de Stream Processing por hora, almacenamiento del archivo y consultas federadas, Cloud Backup y respaldo continuo), y los Triggers del 32 se facturan por uso, con una cuota diaria gratuita. Cada notebook explica el costo antes de crear nada y borra o detiene sus recursos en la limpieza
+- Costos: los notebooks 33 a 35 generan cargos en Atlas (procesadores de Stream Processing por hora, almacenamiento del archivo y consultas federadas, Cloud Backup y respaldo continuo), y los Triggers del 32 se facturan por uso, con una cuota diaria gratuita. Cada notebook explica el costo antes de crear nada y borra o detiene sus recursos en la limpieza. Los notebooks que usan Voyage AI consumen tokens de su API; el 50, alrededor de mil
 
 ## Configuracion
 
@@ -31,12 +33,12 @@ uv sync
 
 ```
 MONGODB_URI="mongodb+srv://usuario:password@cluster.mongodb.net/"
-VOYAGE_API_KEY="tu-api-key"  # Opcional, para notebooks 11, 15, 25 y la sección opcional del 29
-CRYPT_SHARED_LIB_PATH=""     # Opcional, notebook 24; por omisión se busca en .crypt_shared/
+VOYAGE_API_KEY="tu-api-key"  # Opcional, para notebooks 11, 15, 25 y 50 y la sección opcional del 29
+CRYPT_SHARED_LIB_PATH=""     # Opcional, notebooks 24 y 49; por omisión se busca en .crypt_shared/
 ATLAS_STREAM_URI=""          # Opcional, notebook 33; sin ella se crea un workspace temporal
 ```
 
-3. Para el notebook 24, descargar `crypt_shared` del [Download Center](https://www.mongodb.com/try/download/enterprise-advanced) (paquete *crypt_shared* para tu sistema) y descomprimirlo en `.crypt_shared/`, o indicar la ruta de `mongo_crypt_v1.so` (`.dylib` en macOS, `.dll` en Windows) en `CRYPT_SHARED_LIB_PATH`.
+3. Para el notebook 24 y el cifrado automático del 49, descargar `crypt_shared` del [Download Center](https://www.mongodb.com/try/download/enterprise-advanced) (paquete *crypt_shared* para tu sistema) y descomprimirlo en `.crypt_shared/`, o indicar la ruta de `mongo_crypt_v1.so` (`.dylib` en macOS, `.dll` en Windows) en `CRYPT_SHARED_LIB_PATH`.
 
 4. Para el notebook 35, instalar las [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/). En Amazon Linux o RHEL, con el repositorio de MongoDB configurado: `sudo dnf install mongodb-database-tools`; en macOS: `brew install mongodb-database-tools`.
 
@@ -83,19 +85,37 @@ Los notebooks 31 y 35 piden confirmación antes de provocar un failover o de act
 | 33 | [Atlas Stream Processing](33-Atlas-Stream-Processing.ipynb) | Workspace temporal y registro de conexiones, procesadores administrados con PyMongo, `$source` sobre un change stream con `saleDate` como tiempo del evento, `$validate` y DLQ, `$tumblingWindow` y `$hoppingWindow` por tienda con `$merge`, detener y reanudar desde el *checkpoint*, estadísticas y comparación con el recálculo por lotes (requiere Atlas CLI; genera costos) |
 | 34 | [Online Archive y Data Federation](34-Online-Archive-y-Data-Federation.ipynb) | Regla de archivado por `saleDate` con particiones, archivado asíncrono, instancia federada con el clúster, el archivo y ambos, particiones en `explain`, solo lectura y datos personales, recuperación con `$out` y borrado del archivo (requiere Atlas M10+ *Atlas Core* y Atlas CLI; genera costos) |
 | 35 | [Respaldo y recuperación](35-Respaldo-y-Recuperacion.ipynb) | RPO y RTO, `mongodump` y `mongorestore` con `--nsFrom`/`--nsTo`, Cloud Backup y snapshot bajo demanda, borrado accidental, restauración por colección desde el snapshot y a un punto en el tiempo, verificación con conteos, índices y sumas de control (requiere Atlas M10+ *Atlas Core*, Database Tools y Atlas CLI; genera costos) |
+| 36 | [Expresiones de agregación](36-Expresiones-de-Agregacion.ipynb) | Tipos reales con `$type` y `$bsonSize`, `$convert` con `onError` frente a `$toInt`, `$regexFind` sobre los años de las series y el texto de los premios, auditoría de `awards.wins` (2392 películas mal contadas por una sola regla del cargador), `$switch`, `$range` y `$reduce`, `$map`, `$filter`, `$firstN` y `$sortArray`, `$getField` con nombre calculado, `$setField` y nombres con punto, `$topN`, `$bottom` y `$maxN`, una ficha comparada documento a documento con Python y pruebas con `$documents` (requiere 7.2+; solo lectura) |
+| 37 | [Fechas y zonas horarias](37-Fechas-y-Zonas-Horarias.ipynb) | `tz_aware` y `tzinfo`, escrituras *naive* y milisegundos, día y día de la semana local de las ventas de `sample_supplies` por tienda, mes local con límites de `zoneinfo` frente a `$expr`, `$week` frente a `$isoWeek` y `$isoWeekYear`, cambio de hora con `$dateAdd` y `$dateDiff`, horas inexistentes y repetidas frente a `fold`, `DatetimeMS` y `datetime_conversion`, citas futuras con hora local y zona (requiere 5.1+) |
+| 38 | [Rendimiento de agregaciones](38-Rendimiento-de-Agregaciones.ipynb) | Planes del motor clásico y de SBE leídos con una sola función, reescrituras del optimizador, índice ESR y *type bracketing* en el pipeline, `DISTINCT_SCAN`, `$lookup` con `NestedLoopJoin`, `IndexedLoopJoin` y `HashJoin`, reducir antes de unir, error 292, `allowDiskUse` y escrituras a disco, cinco versiones de un tablero medidas y la deriva de un campo precalculado (requiere 7.0+) |
+| 39 | [Calidad de datos y deduplicación](39-Calidad-de-Datos-y-Deduplicacion.ipynb) | Perfil de completitud de `sample_restaurants`, reglas de validez como filtros e informe repetible con `$merge`, clave normalizada con `$split`, `$filter` y `$reduce`, casi duplicados con `difflib`, fusión reversible en transacciones sin perder inspecciones, índice único parcial, diferencias entre `$toLower` y `str.lower()`, `$jsonSchema` con `validationLevel: "moderate"` (requiere 6.0+ y replica set) |
+| 40 | [Carga masiva y rendimiento de escritura](40-Carga-Masiva-y-Rendimiento-de-Escritura.ipynb) | Latencia de red, `insert_one` frente a `insert_many`, tamaño del lote, `ordered` y `BulkWriteError`, *write concern* y la pérdida silenciosa con `w=0`, índices durante la carga, varios hilos, compresión `zlib` medida con `serverStatus`, `MongoClient.bulk_write` entre colecciones, `RawBSONDocument` y `$out`, y una carga nocturna de 200 000 lecturas verificada (requiere 6.0+ y replica set; `MongoClient.bulk_write`, 8.0+) |
+| 41 | [Índices comodín y colecciones agrupadas](41-Indices-Comodin-y-Colecciones-Agrupadas.ipynb) | Índice comodín con `wildcardProjection` sobre las secciones opcionales de `sample_weatherdata`, `$_path` en el plan y sus límites, índice comodín compuesto, colección agrupada con `_id` compuesto y `CLUSTERED_IXSCAN`, `prepareUnique`, `dryRun` y conversión a único sin reconstruir, índice convertido en TTL con `collMod` e índices redundantes con `$indexStats` (requiere 7.0+) |
+| 42 | [Concurrencia y actualizaciones atómicas](42-Concurrencia-y-Actualizaciones-Atomicas.ipynb) | Actualizaciones perdidas con 16 hilos sobre el inventario de `sample_supplies`, `$inc` con la condición en el filtro, contador de facturas con `find_one_and_update`, control optimista con `version` frente a `$addToSet`, `WriteConflict` y `with_transaction`, *upserts* simultáneos con y sin índice único y reparto de pedidos con `update_one` y `sort` (requiere 6.0+ y replica set; `sort`, 8.0+) |
+| 43 | [Colas de trabajo](43-Colas-de-Trabajo.ipynb) | Trabajos con clave única y `$setOnInsert`, reserva atómica con `find_one_and_update` y `sort` sobre un índice ESR, cuatro trabajadores, reintentos con espera exponencial y *jitter*, lista de fallidos, reservas vencidas y *fencing* frente a un trabajador zombi, sondeo frente a *change streams*, métricas con `$percentile` y TTL parcial (requiere 7.0+ y replica set) |
+| 44 | [Versionado de documentos](44-Versionado-de-Documentos.ipynb) | Patrón *Document Versioning* con historial escrito en transacciones, la ficha y la guía completa en una fecha con `$unionWith` verificadas contra el registro de cambios, línea de tiempo de cambios y autores, deshacer como versión nueva, copias completas frente a diferencias, modelo bitemporal y TTL de retención sobre `sample_restaurants` (requiere 6.0+ y replica set) |
+| 45 | [Event Sourcing y CQRS](45-Event-Sourcing-y-CQRS.ipynb) | Las operaciones de `sample_analytics` como almacén de eventos con índice único `{flujo, version}`, estado plegado en Python y con `$group`, concurrencia optimista con la versión esperada, instantáneas, proyecciones con `$out`, proyector incremental e idempotente con *change streams* y punto de control, estado en una fecha y *upcasting* de eventos (requiere 6.0+ y replica set) |
+| 46 | [Aplicaciones multiinquilino](46-Aplicaciones-Multiinquilino.ipynb) | Base por inquilino frente a un campo `tenant_id` compartido, índices con el inquilino como prefijo, repositorio que inyecta el filtro, una fuga entre inquilinos con `$lookup`, `$jsonSchema` y vistas por inquilino, vecino ruidoso medido con `explain`, espacio por inquilino con `$bsonSize`, exportación en Extended JSON y baja de un cliente, *sharding* y zonas (requiere 6.0+) |
+| 47 | [Modelos con Pydantic](47-Modelos-con-Pydantic.ipynb) | `TypedDict` frente a Pydantic, `ObjectId` y el alias `_id`, auditoría estricta de `sample_mflix.movies`, modelo de lectura tolerante con `BeforeValidator`, `model_dump` para la base y para JSON, actualizaciones parciales con rutas con punto, `$jsonSchema` generado desde `model_json_schema()` con el mismo veredicto que Pydantic, proyección derivada del modelo y costo de validar (requiere 6.0+) |
+| 48 | [Análisis con PyMongoArrow y pandas](48-Analisis-con-PyMongoArrow-y-pandas.ipynb) | `pd.DataFrame(list(...))` frente a `Schema` y `aggregate_pandas_all`, `TypeError` y `allow_invalid`, tiempo de reloj y de CPU medidos, `$group` en el servidor frente a `groupby`, documentos anidados y valores centinela de `sample_weatherdata`, tipos de extensión para `ObjectId` y `Decimal128`, Parquet desde Arrow y `write()` de vuelta a MongoDB (requiere 5.0+) |
+| 49 | [Cifrado en el cliente y borrado criptográfico](49-Cifrado-en-el-Cliente-y-Borrado-Criptografico.ipynb) | CSFLE con clave maestra local y bóveda de claves, cifrado explícito determinista y aleatorio sobre `sample_analytics.customers`, fuga de frecuencias, descifrado automático y cifrado automático con `schema_map`, una clave por cliente y `delete_key` para el derecho al olvido, caché de claves, rotación de la clave maestra con `rewrap_many_data_key` y comparación con *Queryable Encryption* (requiere 6.0+; el cifrado automático, Atlas o Enterprise y `crypt_shared`) |
+| 50 | [Caché semántica con Vector Search](50-Cache-Semantica-con-Vector-Search.ipynb) | Preguntas de evaluación con pares engañosos, *embeddings* de `voyage-4-lite`, umbral de coseno a partir del vecino más cercano, una firma de los términos que cambian la respuesta como filtro de `$vectorSearch`, caché en dos niveles con un LLM simulado, invalidación por versión de los datos, ámbito por usuario y TTL, y ahorro medido (requiere Atlas 8.0+ y `VOYAGE_API_KEY`) |
 
 ## Dependencias
 
 | Paquete | Uso |
 |---|---|
-| `pymongo` | Driver oficial de MongoDB para Python, síncrono y asíncrono (`AsyncMongoClient`); el extra `encryption` instala `pymongocrypt` para Queryable Encryption (notebook 24) |
+| `pymongo` | Driver oficial de MongoDB para Python, síncrono y asíncrono (`AsyncMongoClient`); el extra `encryption` instala `pymongocrypt` para Queryable Encryption (notebook 24) y CSFLE (notebook 49) |
 | `motor` | Driver asíncrono anterior, obsoleto desde mayo de 2025; lo usa el notebook 08 y el 19 muestra la migración a `AsyncMongoClient` |
 | `fastapi` | API web asíncrona del notebook 19 |
 | `httpx` | Cliente HTTP para probar la API del notebook 19 dentro del proceso (`ASGITransport`) y para la Admin API de App Services del notebook 32 |
+| `pydantic` | Modelos y validación del notebook 47, del que se genera el validador `$jsonSchema`; también la usa FastAPI |
+| `pymongoarrow` | Resultados de consultas como tablas de Apache Arrow y `DataFrame` de pandas con un esquema explícito, y `write()` de vuelta a MongoDB (notebook 48); instala `pyarrow`, que el 48 usa además para Parquet |
+| `pandas` | Análisis tabular del notebook 48 |
 | `python-dotenv` | Cargar variables de entorno desde `.env` |
 | `ipykernel` | Kernel de Jupyter para ejecutar notebooks |
 | `nbconvert` | Ejecutar y convertir notebooks desde la terminal |
-| `voyageai` | SDK de Voyage AI: embeddings, embeddings contextualizados y reranking (notebooks 11, 15, 25 y la sección opcional del 29) |
+| `voyageai` | SDK de Voyage AI: embeddings, embeddings contextualizados y reranking (notebooks 11, 15, 25 y 50 y la sección opcional del 29) |
 
 Varios notebooks usan además el Atlas CLI (23, 24 y 30 a 35) y el 35, las MongoDB Database Tools, que se instalan fuera del entorno de Python (ver [Configuracion](#configuracion)).
 
@@ -138,6 +158,21 @@ mongodb-workshop/
 ├── 33-Atlas-Stream-Processing.ipynb
 ├── 34-Online-Archive-y-Data-Federation.ipynb
 ├── 35-Respaldo-y-Recuperacion.ipynb
+├── 36-Expresiones-de-Agregacion.ipynb
+├── 37-Fechas-y-Zonas-Horarias.ipynb
+├── 38-Rendimiento-de-Agregaciones.ipynb
+├── 39-Calidad-de-Datos-y-Deduplicacion.ipynb
+├── 40-Carga-Masiva-y-Rendimiento-de-Escritura.ipynb
+├── 41-Indices-Comodin-y-Colecciones-Agrupadas.ipynb
+├── 42-Concurrencia-y-Actualizaciones-Atomicas.ipynb
+├── 43-Colas-de-Trabajo.ipynb
+├── 44-Versionado-de-Documentos.ipynb
+├── 45-Event-Sourcing-y-CQRS.ipynb
+├── 46-Aplicaciones-Multiinquilino.ipynb
+├── 47-Modelos-con-Pydantic.ipynb
+├── 48-Analisis-con-PyMongoArrow-y-pandas.ipynb
+├── 49-Cifrado-en-el-Cliente-y-Borrado-Criptografico.ipynb
+├── 50-Cache-Semantica-con-Vector-Search.ipynb
 ├── tools/
 │   └── conexion.py       # conectar() y conectar_async() con diagnóstico de conexión
 ├── src/mongodb_workshop/ # paquete del proyecto
@@ -147,6 +182,6 @@ mongodb-workshop/
 ├── LICENSE               # licencia MIT
 ├── .env.example          # plantilla de .env
 ├── .env                  # (crear desde .env.example, no versionado)
-├── .crypt_shared/        # (opcional, notebook 24, no versionado)
+├── .crypt_shared/        # (opcional, notebooks 24 y 49, no versionado)
 └── README.md
 ```
