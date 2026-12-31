@@ -1585,6 +1585,7 @@ dependencies = [
 dev = [
     { name = "mongomock" },
     { name = "pytest" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
@@ -1607,6 +1608,7 @@ requires-dist = [
 dev = [
     { name = "mongomock", specifier = ">=4.3.0" },
     { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
 ]
 
 [[package]]

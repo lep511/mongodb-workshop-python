@@ -35,4 +35,5 @@ build-backend = "uv_build"
 dev = [
     "mongomock>=4.3.0",
     "pytest>=9.2.0",
+    "pyyaml>=6.0.5",
 ]
