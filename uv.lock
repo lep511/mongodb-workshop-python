@@ -1566,7 +1566,7 @@ dependencies = [
     { name = "nbconvert" },
     { name = "pandas" },
     { name = "pydantic" },
-    { name = "pymongo", extra = ["encryption"] },
+    { name = "pymongo", extra = ["aws", "encryption"] },
     { name = "pymongoarrow" },
     { name = "python-dotenv" },
     { name = "voyageai" },
@@ -1582,7 +1582,7 @@ requires-dist = [
     { name = "nbconvert", specifier = ">=7.18.0" },
     { name = "pandas", specifier = ">=3.1" },
     { name = "pydantic", specifier = ">=2.14" },
-    { name = "pymongo", extras = ["encryption", "srv"], specifier = ">=4.20.1" },
+    { name = "pymongo", extras = ["aws", "encryption", "srv"], specifier = ">=4.20.1" },
     { name = "pymongoarrow", specifier = ">=1.16" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "voyageai", specifier = ">=0.6.1" },
@@ -2399,6 +2399,9 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+aws = [
+    { name = "pymongo-auth-aws" },
+]
 encryption = [
     { name = "certifi", marker = "os_name == 'nt' or sys_platform == 'darwin'" },
     { name = "pymongo-auth-aws" },
