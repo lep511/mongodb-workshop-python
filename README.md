@@ -1,30 +1,32 @@
 # MongoDB Workshop con Python
 
-Workshop progresivo de MongoDB usando PyMongo. Cubre desde los fundamentos (conexiones, CRUD) hasta temas avanzados (transacciones, aggregation pipelines, patrones async, seguridad, rendimiento y evaluación de búsqueda) y funciones de Atlas como Triggers, Stream Processing, Online Archive y Cloud Backup. Los notebooks 36 a 50 profundizan en el trabajo diario con los datos y en patrones de aplicación: expresiones de agregación, fechas y zonas horarias, rendimiento de pipelines, calidad de datos, carga masiva, índices comodín y colecciones agrupadas, concurrencia, colas de trabajo, versionado de documentos, *event sourcing*, aplicaciones multiinquilino, modelos con Pydantic, análisis con PyMongoArrow y pandas, cifrado en el cliente y caché semántica. Los notebooks 51 a 55 miden tres técnicas de Voyage AI para búsqueda y RAG: *embeddings* de chunks contextualizados, *embeddings* multimodales de imágenes y de páginas de informe, y *rerankers*.
+Workshop progresivo de MongoDB usando PyMongo. Cubre desde los fundamentos (conexiones, CRUD) hasta temas avanzados (transacciones, aggregation pipelines, patrones async, seguridad, rendimiento y evaluación de búsqueda) y funciones de Atlas como Triggers, Stream Processing, Online Archive y Cloud Backup. Los notebooks 36 a 50 profundizan en el trabajo diario con los datos y en patrones de aplicación: expresiones de agregación, fechas y zonas horarias, rendimiento de pipelines, calidad de datos, carga masiva, índices comodín y colecciones agrupadas, concurrencia, colas de trabajo, versionado de documentos, *event sourcing*, aplicaciones multiinquilino, modelos con Pydantic, análisis con PyMongoArrow y pandas, cifrado en el cliente y caché semántica. Los notebooks 51 a 55 miden tres técnicas de Voyage AI para búsqueda y RAG: *embeddings* de chunks contextualizados, *embeddings* multimodales de imágenes y de páginas de informe, y *rerankers*. Los notebooks 56 a 60 cubren lo que rodea a una aplicación en producción: la migración desde una base SQL, las pruebas automatizadas con pytest, la autenticación sin contraseña con AWS IAM, las lecturas en secundarios con consistencia causal y la búsqueda sobre el código del propio taller con `voyage-code-4`.
 
-Los notebooks 01 a 18, 26, 29, 35, 36, 38, 43, 47, 50 a 53 y 55 trabajan con el dataset de ejemplo **sample_mflix** de MongoDB Atlas. Los notebooks 19 a 25, 27, 28, 30 a 34, 37, 39, 41, 42, 44 a 46, 48, 49 y 54 usan las otras bases de ejemplo de Atlas (el 25 y el 54, además de `sample_mflix`): `sample_restaurants`, `sample_supplies`, `sample_analytics`, `sample_guides`, `sample_weatherdata` y `sample_geospatial`. El 40 genera sus propias lecturas y lee además `sample_mflix.comments`. Los notebooks 19 a 25, 27 a 35 y 37 a 55 trabajan en una base temporal, a la que copian lo que necesitan, y la eliminan al final, sin modificar las bases `sample_*`; el 46 crea además una base temporal por inquilino, que también elimina. Los notebooks 26 y 36 son de solo lectura y no crean ninguna base. Los notebooks 32 y 34 usan una base de nombre fijo (`workshop_triggers` y `workshop_archivo`), porque su configuración en Atlas apunta a una base concreta, y también la eliminan al final, junto con los recursos de Atlas que crean.
+Los notebooks 01 a 18, 26, 29, 35, 36, 38, 43, 47, 50 a 53, 55 y 56 trabajan con el dataset de ejemplo **sample_mflix** de MongoDB Atlas. Los notebooks 19 a 25, 27, 28, 30 a 34, 37, 39, 41, 42, 44 a 46, 48, 49 y 54 usan las otras bases de ejemplo de Atlas (el 25 y el 54, además de `sample_mflix`): `sample_restaurants`, `sample_supplies`, `sample_analytics`, `sample_guides`, `sample_weatherdata` y `sample_geospatial`. El 40 genera sus propias lecturas y lee además `sample_mflix.comments`; el 57, el 58 y el 59 generan sus propios datos, y el 60 indexa las celdas de código de los notebooks 01 a 55. Los notebooks 19 a 25, 27 a 35 y 37 a 60 trabajan en una base temporal, a la que copian lo que necesitan, y la eliminan al final, sin modificar las bases `sample_*`; el 46 crea además una base temporal por inquilino, y el 57, una por prueba, que también elimina. Los notebooks 26 y 36 son de solo lectura y no crean ninguna base. Los notebooks 32 y 34 usan una base de nombre fijo (`workshop_triggers` y `workshop_archivo`), porque su configuración en Atlas apunta a una base concreta, y también la eliminan al final, junto con los recursos de Atlas que crean.
 
 ## Requisitos
 
 - Python >= 3.13
-- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18, 25, 26, 29, 35, 36, 38, 40, 43, 47 y 50 a 55, y las demás bases mencionadas arriba para los notebooks 19 a 25, 27, 28, 30 a 34, 37, 39, 41, 42, 44 a 46, 48, 49 y 54
+- Una instancia de MongoDB (local o Atlas) con los [datos de ejemplo de Atlas](https://www.mongodb.com/docs/atlas/sample-data/) cargados: `sample_mflix` para los notebooks 01 a 18, 25, 26, 29, 35, 36, 38, 40, 43, 47, 50 a 55 y 56, y las demás bases mencionadas arriba para los notebooks 19 a 25, 27, 28, 30 a 34, 37, 39, 41, 42, 44 a 46, 48, 49 y 54
 - [uv](https://docs.astral.sh/uv/) como gestor de paquetes
 - Para algunos notebooks, además:
-  - Atlas, por Atlas Search o Vector Search: 10, 11, 12, 15, 16, 25, 28, 29 y 50 a 55
-  - Replica set o Atlas: transacciones y change streams (06, 19, 20, 21, 22, 27, 39, 42, 43, 44, 45 y 52), *write concern* `majority` (40) y, si no usas Atlas, `analyzeShardKey` (30)
+  - Atlas, por Atlas Search o Vector Search: 10, 11, 12, 15, 16, 25, 28, 29, 50 a 55 y 60
+  - Replica set o Atlas: transacciones y change streams (06, 19, 20, 21, 22, 27, 39, 42, 43, 44, 45, 52 y 57), *write concern* `majority` (40), lecturas en un secundario (59) y, si no usas Atlas, `analyzeShardKey` (30)
+  - SQLite 3.44 o posterior en el módulo `sqlite3` de Python, por `ORDER BY` dentro de `json_group_array()` (56)
+  - Una instancia EC2 con un perfil de instancia (un rol IAM asociado) y el servicio de metadatos activado, para la autenticación con AWS IAM (58)
   - MongoDB 8.0 o posterior para `MongoClient.bulk_write` (40) y `update_one` con `sort` (42); con versiones anteriores, esas secciones se omiten
-  - Una clave de [Voyage AI](https://www.voyageai.com/) en `VOYAGE_API_KEY`: notebooks 11, 15, 25 y 50 a 55, y la sección opcional del 29
+  - Una clave de [Voyage AI](https://www.voyageai.com/) en `VOYAGE_API_KEY`: notebooks 11, 15, 25, 50 a 55 y 60, y la sección opcional del 29
   - Salida a internet para descargar los pósters de `sample_mflix` desde `m.media-amazon.com` (53)
   - Atlas con un clúster dedicado M10 o superior: profiler y `$queryStats` (13, 23), `analyzeShardKey` (30), prueba de failover (31), Online Archive (34) y Cloud Backup (35)
-  - [Atlas CLI](https://www.mongodb.com/docs/atlas/cli/current/) con la sesión iniciada (`atlas auth login`): Performance Advisor y métricas (23), usuarios y roles temporales con permisos de *Project Owner* (24), *Shard Key Analyzer* de Atlas (30, opcional), failover (31), Triggers (32), Stream Processing (33), Online Archive y Data Federation (34) y Cloud Backup (35). Los notebooks 32 a 35 necesitan el rol *Project Owner*; el 31, *Project Owner* o *Project Cluster Manager*
+  - [Atlas CLI](https://www.mongodb.com/docs/atlas/cli/current/) con la sesión iniciada (`atlas auth login`): Performance Advisor y métricas (23), usuarios y roles temporales con permisos de *Project Owner* (24), *Shard Key Analyzer* de Atlas (30, opcional), failover (31), Triggers (32), Stream Processing (33), Online Archive y Data Federation (34), Cloud Backup (35) y usuarios temporales de tipo rol IAM y X.509 (58). Los notebooks 32 a 35 y 58 necesitan el rol *Project Owner*; el 31, *Project Owner* o *Project Cluster Manager*
   - Un clúster *Atlas Core* (no *Atlas Infinite*, con almacenamiento desagregado) para la prueba de failover (31), Online Archive (34) y la restauración por colección (35); en un clúster *Atlas Infinite* esos notebooks detectan la limitación y la explican
   - Biblioteca [`crypt_shared`](https://www.mongodb.com/docs/manual/core/queryable-encryption/reference/shared-library/) 8.0 o posterior: Queryable Encryption (24) y cifrado automático de CSFLE (49, opcional; el cifrado explícito del 49 funciona sin ella)
   - [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/) (`mongodump` y `mongorestore`): respaldo lógico (35)
-- Costos: los notebooks 33 a 35 generan cargos en Atlas (procesadores de Stream Processing por hora, almacenamiento del archivo y consultas federadas, Cloud Backup y respaldo continuo), y los Triggers del 32 se facturan por uso, con una cuota diaria gratuita. Cada notebook explica el costo antes de crear nada y borra o detiene sus recursos en la limpieza. Los notebooks que usan Voyage AI consumen tokens de su API; el 50, alrededor de mil, y cada uno de los 51 a 55, entre 4 y 21 centavos de dólar a precio de lista, dentro de la cuota gratuita de cada cuenta
+- Costos: los notebooks 33 a 35 generan cargos en Atlas (procesadores de Stream Processing por hora, almacenamiento del archivo y consultas federadas, Cloud Backup y respaldo continuo), y los Triggers del 32 se facturan por uso, con una cuota diaria gratuita. Cada notebook explica el costo antes de crear nada y borra o detiene sus recursos en la limpieza. Los notebooks que usan Voyage AI consumen tokens de su API; el 50, alrededor de mil; cada uno de los 51 a 55, entre 4 y 21 centavos de dólar a precio de lista, y el 60, unos 8 centavos, dentro de la cuota gratuita de cada cuenta. El 59 genera, en tramos de 10 a 25 segundos, una carga de unas 50 000 inserciones por segundo en una base temporal para atrasar al secundario: no lo ejecutes contra un clúster de producción
 
 ## Configuracion
 
-1. Clonar el repositorio e instalar dependencias:
+1. Clonar el repositorio e instalar dependencias (`uv sync` instala también el grupo de desarrollo, con `pytest`, `mongomock` y `pyyaml`, que usa el notebook 57):
 
 ```bash
 uv sync
@@ -34,7 +36,7 @@ uv sync
 
 ```
 MONGODB_URI="mongodb+srv://usuario:password@cluster.mongodb.net/"
-VOYAGE_API_KEY="tu-api-key"  # Opcional, para notebooks 11, 15, 25 y 50 a 55 y la sección opcional del 29
+VOYAGE_API_KEY="tu-api-key"  # Opcional, para notebooks 11, 15, 25, 50 a 55 y 60 y la sección opcional del 29
 CRYPT_SHARED_LIB_PATH=""     # Opcional, notebooks 24 y 49; por omisión se busca en .crypt_shared/
 ATLAS_STREAM_URI=""          # Opcional, notebook 33; sin ella se crea un workspace temporal
 ```
@@ -106,15 +108,20 @@ Los notebooks 31 y 35 piden confirmación antes de provocar un failover o de act
 | 53 | [Embeddings multimodales](53-Embeddings-Multimodales.ipynb) | Pósters de `sample_mflix` con `voyage-multimodal-3.5`: vectores de imagen, de texto y mixtos, lectura del título impreso, 35 descripciones visuales y 18 de argumento, brecha de modalidad con `$unionWith` y `$rankFusion`, búsqueda de imagen a imagen por saga, 256 frente a 512 píxeles y `voyage-multimodal-3` (requiere Atlas 8.0+, `VOYAGE_API_KEY` y salida a internet) |
 | 54 | [Documentos visuales](54-Documentos-Visuales.ipynb) | 30 páginas de informe con gráficos y tablas de seis bases de ejemplo, dibujadas con matplotlib; título solo frente a texto completo y capturas a 1500, 750 y 375 píxeles con 48 preguntas de tema, de detalle y con cifras; PNG guardado como `BinData` y costo por mil páginas (requiere Atlas 8.0+ y `VOYAGE_API_KEY`) |
 | 55 | [Rerankers](55-Rerankers.ipynb) | Seis *rerankers* de Voyage AI sobre los candidatos de `$vectorSearch`, con 32 preguntas con juicios graduados: de 10 a 200 candidatos, texto de cada candidato, latencia y costo, umbral del `relevance_score` para responder «no hay resultados», instrucciones frente a filtros y la etapa `$rerank` (requiere Atlas 8.0+ y `VOYAGE_API_KEY`) |
+| 56 | [Migración desde SQL](56-Migracion-desde-SQL.ipynb) | `sample_mflix` normalizada en SQLite en siete tablas con claves foráneas; un modelo espejo con una colección por tabla frente a documentos con géneros, reparto y dirección embebidos, armados con `json_object()` y `json_group_array()`; cuatro consultas con `JOIN`, `GROUP BY`, `HAVING` y `LEFT JOIN` traducidas a `$lookup`, `$unwind` y `$group` con el mismo resultado; latencia de la ficha, espacio, conteos, sumas y una suma de control SHA-256, y tres errores típicos que los conteos no ven (requiere SQLite 3.44+) |
+| 57 | [Pruebas automatizadas](57-Pruebas-Automatizadas.ipynb) | pytest con un cliente por sesión y una base por prueba, *pipelines* probados con `$documents`, un validador `$jsonSchema` con `parametrize` y `errInfo`, atomicidad con 20 hilos que atrapa una reserva ingenua, una transacción todo o nada, mongomock frente al servidor (pasan 3 de 16 pruebas) y un *workflow* de GitHub Actions con `mongodb/mongodb-atlas-local` (requiere 5.1+ y replica set) |
+| 58 | [Autenticación sin contraseña con AWS IAM](58-Autenticacion-sin-Contrasena-con-AWS-IAM.ipynb) | Rol de la instancia EC2 desde IMDSv2 y `GetCallerIdentity`, la cadena de credenciales de boto3 y unas claves viejas que tapan el rol, usuario temporal de tipo rol IAM con mínimo privilegio y `MONGODB-AWS` sin secretos en la URI, latencia frente a SCRAM y a X.509 administrado por Atlas, revocación con conexiones abiertas y comparación con OIDC (requiere una instancia EC2 con perfil de instancia, Atlas y Atlas CLI con *Project Owner*) |
+| 59 | [Lecturas en secundarios y consistencia causal](59-Lecturas-en-Secundarios-y-Consistencia-Causal.ipynb) | Lecturas inmediatas de un secundario en reposo y con carga sostenida, atraso acotado por el control de flujo (`flowControlTargetLagSeconds`), sesión causal con `afterClusterTime`, el mismo instante en otro proceso con `advance_cluster_time()`, `w: "majority"` sin visibilidad en el secundario, *read* y *write concern* ante un *failover*, `maxStalenessSeconds` y su mínimo de 90 s, conjuntos de etiquetas de Atlas y `nearest` (requiere replica set con un secundario; genera carga de escritura) |
+| 60 | [Búsqueda de código con voyage-code-4](60-Busqueda-de-Codigo-con-voyage-code-4.ipynb) | Las 820 celdas de código de los notebooks 01 a 55 embebidas con `voyage-4`, `voyage-code-4` y `voyage-4-large`; 108 preguntas en español, en inglés, síntomas y nombres exactos con recall@10 y MRR; `$search` con un analizador para código (`regexSplit` y `wordDelimiterGraph`), `$rankFusion` con pesos y un enrutador según la forma de la pregunta (requiere Atlas 8.0+ y `VOYAGE_API_KEY`) |
 
 ## Dependencias
 
 | Paquete | Uso |
 |---|---|
-| `pymongo` | Driver oficial de MongoDB para Python, síncrono y asíncrono (`AsyncMongoClient`); el extra `encryption` instala `pymongocrypt` para Queryable Encryption (notebook 24) y CSFLE (notebook 49) |
+| `pymongo` | Driver oficial de MongoDB para Python, síncrono y asíncrono (`AsyncMongoClient`); el extra `encryption` instala `pymongocrypt` para Queryable Encryption (notebook 24) y CSFLE (notebook 49), y el extra `aws`, `pymongo-auth-aws` y `boto3` para la autenticación `MONGODB-AWS` (notebook 58) |
 | `motor` | Driver asíncrono anterior, obsoleto desde mayo de 2025; lo usa el notebook 08 y el 19 muestra la migración a `AsyncMongoClient` |
 | `fastapi` | API web asíncrona del notebook 19 |
-| `httpx` | Cliente HTTP para probar la API del notebook 19 dentro del proceso (`ASGITransport`), para la Admin API de App Services del notebook 32 y para descargar los pósters del notebook 53 |
+| `httpx` | Cliente HTTP para probar la API del notebook 19 dentro del proceso (`ASGITransport`), para la Admin API de App Services del notebook 32, para descargar los pósters del notebook 53 y para leer el servicio de metadatos de EC2 en el notebook 58 |
 | `pydantic` | Modelos y validación del notebook 47, del que se genera el validador `$jsonSchema`; también la usa FastAPI |
 | `pymongoarrow` | Resultados de consultas como tablas de Apache Arrow y `DataFrame` de pandas con un esquema explícito, y `write()` de vuelta a MongoDB (notebook 48); instala `pyarrow`, que el 48 usa además para Parquet |
 | `pandas` | Análisis tabular del notebook 48 |
@@ -122,9 +129,12 @@ Los notebooks 31 y 35 piden confirmación antes de provocar un failover o de act
 | `python-dotenv` | Cargar variables de entorno desde `.env` |
 | `ipykernel` | Kernel de Jupyter para ejecutar notebooks |
 | `nbconvert` | Ejecutar y convertir notebooks desde la terminal |
-| `voyageai` | SDK de Voyage AI: embeddings de texto, contextualizados y multimodales, y reranking (notebooks 11, 15, 25 y 50 a 55 y la sección opcional del 29); instala `pillow`, que usan los notebooks 53 y 54 para las imágenes |
+| `voyageai` | SDK de Voyage AI: embeddings de texto, contextualizados y multimodales, y reranking (notebooks 11, 15, 25, 50 a 55 y 60 y la sección opcional del 29); instala `pillow`, que usan los notebooks 53 y 54 para las imágenes |
+| `pytest` (desarrollo) | *Framework* de las pruebas del notebook 57 |
+| `mongomock` (desarrollo) | Imitación de PyMongo en memoria, que el notebook 57 compara con el servidor |
+| `pyyaml` (desarrollo) | Comprobar el *workflow* de GitHub Actions del notebook 57 |
 
-Varios notebooks usan además el Atlas CLI (23, 24 y 30 a 35) y el 35, las MongoDB Database Tools, que se instalan fuera del entorno de Python (ver [Configuracion](#configuracion)).
+El notebook 56 usa además `sqlite3`, de la biblioteca estándar de Python. Varios notebooks usan además el Atlas CLI (23, 24, 30 a 35 y 58) y el 35, las MongoDB Database Tools, que se instalan fuera del entorno de Python (ver [Configuracion](#configuracion)).
 
 ## Estructura
 
@@ -185,6 +195,11 @@ mongodb-workshop/
 ├── 53-Embeddings-Multimodales.ipynb
 ├── 54-Documentos-Visuales.ipynb
 ├── 55-Rerankers.ipynb
+├── 56-Migracion-desde-SQL.ipynb
+├── 57-Pruebas-Automatizadas.ipynb
+├── 58-Autenticacion-sin-Contrasena-con-AWS-IAM.ipynb
+├── 59-Lecturas-en-Secundarios-y-Consistencia-Causal.ipynb
+├── 60-Busqueda-de-Codigo-con-voyage-code-4.ipynb
 ├── tools/
 │   └── conexion.py       # conectar() y conectar_async() con diagnóstico de conexión
 ├── src/mongodb_workshop/ # paquete del proyecto
